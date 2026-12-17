@@ -1,0 +1,26 @@
+@model Order
+@{ ViewData["Title"] = "Order placed"; }
+<div class="container py-5">
+    <h1>Thank you for your order!</h1>
+    <p class="lead">Your order number is <strong>@Model.OrderNumber</strong>.</p>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <p class="mb-1">Status: <partial name="_StatusBadge" model="@Model.Status" /></p>
+            <p class="mb-1">Payment: Cash on Delivery · <partial name="_StatusBadge" model="@(Model.Payment?.Status ?? "Pending")" /></p>
+            <p class="mb-1">Deliver to: @Model.CustomerName, @Model.Phone</p>
+            <p>@Model.ShippingAddress</p>
+            <p>We will contact you on @Model.Phone to confirm delivery.</p>
+        </div>
+        <div class="col-md-6">
+            <table class="table">
+                <thead><tr><th>Watch</th><th>Qty</th><th class="text-end">Price</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Items) { <tr><td>@i.Product?.Name</td><td>@i.Quantity</td><td class="text-end">Rs. @((i.UnitPrice * i.Quantity).ToString("N0"))</td></tr> }
+                </tbody>
+                <tfoot><tr><th colspan="2">Amount payable on delivery</th><th class="text-end">Rs. @Model.TotalAmount.ToString("N0")</th></tr></tfoot>
+            </table>
+        </div>
+    </div>
+    <a asp-controller="MyOrders" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-dark">View order</a>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Continue shopping</a>
+</div>

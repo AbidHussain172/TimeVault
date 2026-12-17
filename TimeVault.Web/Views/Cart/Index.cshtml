@@ -1,0 +1,71 @@
+@model CartViewModel
+@{ ViewData["Title"] = "Shopping Cart"; }
+<div class="container py-5">
+    <h1 class="mb-4">Your Cart</h1>
+    @if (Model.IsEmpty)
+    {
+        <p>Your cart is empty.</p>
+        <a class="btn btn-dark" asp-controller="Products" asp-action="Index">Explore watches</a>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Watch</th><th>Price</th><th>Quantity</th><th class="text-end">Total</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var x in Model.Lines)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(x.ImageUrl)) { <img src="@x.ImageUrl" alt="@x.Name" style="width:64px;height:58px;object-fit:contain;background:#f5f3ee" /> }
+                                        <div>
+                                            <a asp-controller="Products" asp-action="Details" asp-route-id="@x.ProductId" class="text-dark fw-semibold text-decoration-none">@x.Name</a>
+                                            @if (!x.IsAvailable) { <div class="small text-danger">No longer available</div> }
+                                            else if (x.Quantity > x.AvailableStock) { <div class="small text-danger">Only @x.AvailableStock in stock</div> }
+                                            else if (x.AvailableStock <= 3) { <div class="small text-warning">Only @x.AvailableStock left</div> }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Rs. @x.UnitPrice.ToString("N0")</td>
+                                <td>
+                                    <form asp-action="Update" method="post" class="d-flex gap-2">
+                                        <input type="hidden" name="productId" value="@x.ProductId" />
+                                        <input class="form-control" style="max-width:90px" type="number" min="0" max="10" name="quantity" value="@x.Quantity" aria-label="Quantity" />
+                                        <button class="btn btn-outline-dark">Update</button>
+                                    </form>
+                                </td>
+                                <td class="text-end">Rs. @x.LineTotal.ToString("N0")</td>
+                                <td>
+                                    <form asp-action="Remove" method="post"><input type="hidden" name="productId" value="@x.ProductId" /><button class="btn btn-link text-danger">Remove</button></form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card p-3">
+                    <h5 class="mb-3">Order summary</h5>
+                    <div class="d-flex justify-content-between"><span>Subtotal</span><span>Rs. @Model.Subtotal.ToString("N0")</span></div>
+                    <div class="d-flex justify-content-between"><span>Delivery</span><span>@(Model.DeliveryFee == 0 ? "Free" : "Rs. " + Model.DeliveryFee.ToString("N0"))</span></div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>Rs. @Model.Total.ToString("N0")</span></div>
+                    <p class="small text-muted mt-2 mb-3">Payment: Cash on Delivery.</p>
+                    @if (Model.HasStockIssue)
+                    {
+                        <div class="alert alert-warning small">Please fix the highlighted items before checkout.</div>
+                        <button class="btn btn-dark btn-lg w-100" disabled>Proceed to checkout</button>
+                    }
+                    else
+                    {
+                        <a class="btn btn-dark btn-lg w-100" asp-controller="Checkout" asp-action="Index">Proceed to checkout</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
