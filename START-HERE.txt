@@ -1,0 +1,16 @@
+TIMEVAULT - START HERE
+======================
+1) Extract the ZIP to a normal folder and open TimeVault.sln in Visual Studio (.NET 10 SDK + SQL Server Express/Developer needed).
+2) Create the first admin with user-secrets (do NOT put passwords in appsettings.json):
+     cd TimeVault.Web
+     dotnet user-secrets set "SeedAdmin:Email" "admin@timevault.local"
+     dotnet user-secrets set "SeedAdmin:Password" "ChangeThis123"
+3) Create the database - migrations are already included:
+     dotnet ef database update --project TimeVault.Web
+   (Package Manager Console alternative: Update-Database)
+4) Set TimeVault.Web as startup project and press Ctrl+F5.
+   Store: /     Admin: /Admin     Health: /health
+
+Docker:  copy .env.example to .env, edit it, then  docker compose up --build  ->  http://localhost:8080
+Tests:   dotnet test TimeVault.sln
+Docs:    README.md and the docs/ folder
